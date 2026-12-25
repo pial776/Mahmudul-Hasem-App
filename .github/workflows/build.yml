@@ -26,13 +26,58 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Extract Project ZIP
+        run: |
+          ZIP_FILE="Mahmudul_Hasem_Accounting_Professional.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: Project ZIP not found!"
+            ls -la
+            exit 1
+          fi
+
+          mkdir -p extracted
+          unzip -o "$ZIP_FILE" -d extracted
+
+          PROJECT_FILE=$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: Android Project settings.gradle not found!"
+            find extracted -maxdepth 4 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          echo "Project found at: $PROJECT_DIR"
+          ls -la "$PROJECT_DIR"
+
       - name: Build Android APK
-        run: gradle --no-daemon assembleDebug
-        working-directory: MahmudulHasemAndroid
+        run: |
+          cd "$PROJECT_DIR"
+
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew --no-daemon assembleDebug
+          else
+            gradle --no-daemon assembleDebug
+          fi
+
+      - name: Prepare APK
+        run: |
+          APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/debug/*.apk' -print -quit)
+
+          if [ -z "$APK" ]; then
+            echo "ERROR: APK file not found!"
+            exit 1
+          fi
+
+          cp "$APK" app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Mahmudul-Hasem-APK
-          path: MahmudulHasemAndroid/app/build/outputs/apk/debug/app-debug.apk
+          path: app-debug.apk
           if-no-files-found: error
