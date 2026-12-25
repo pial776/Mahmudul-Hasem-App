@@ -1,8 +1,10 @@
+
 name: Build Mahmudul Hasem APK
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
 
 jobs:
   build:
@@ -16,21 +18,28 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Extract ZIP
         run: |
-          mkdir project
-          unzip *.zip -d project
+          ZIP_FILE=$(find . -maxdepth 3 -type f -name '*.zip' | head -n 1)
+          test -n "$ZIP_FILE"
+          mkdir extracted
+          unzip -q "$ZIP_FILE" -d extracted
+          PROJECT_DIR=$(find extracted -type f -name settings.gradle -print -quit | xargs dirname)
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
-        run: |
-          cd "$(dirname "$(find project -name gradlew | head -n 1)")"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Mahmudul-Hasem-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
