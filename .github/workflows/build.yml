@@ -1,0 +1,36 @@
+name: Build Mahmudul Hasem APK
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract ZIP
+        run: |
+          mkdir project
+          unzip *.zip -d project
+
+      - name: Build APK
+        run: |
+          cd "$(dirname "$(find project -name gradlew | head -n 1)")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mahmudul-Hasem-APK
+          path: project/**/build/outputs/apk/debug/*.apk
