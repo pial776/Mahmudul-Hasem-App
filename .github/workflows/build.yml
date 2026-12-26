@@ -52,7 +52,14 @@ jobs:
 
           echo "Project found at: $PROJECT_DIR"
           ls -la "$PROJECT_DIR"
-
+      - name: Set App Launcher Icon
+        run: |
+          RES="$PROJECT_DIR/app/src/main/res"
+          mkdir -p "$RES"/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp "$GITHUB_WORKSPACE/logo.png" "$RES/mipmap-$d/ic_launcher.png"
+          done
+          sed -i 's/<application/<application android:icon="@mipmap\/ic_launcher" android:roundIcon="@mipmap\/ic_launcher"/' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
       - name: Build Android APK
         run: |
           cd "$PROJECT_DIR"
