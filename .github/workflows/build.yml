@@ -28,7 +28,7 @@ jobs:
 
       - name: Extract Project ZIP
         run: |
-          ZIP_FILE="ZIP_FILE="Mahmudul_Hasem_Accounting_Delete_Fixed.zip"
+        ZIP_FILE="Mahmudul_Hasem_Accounting_Delete_Fixed.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found!"
